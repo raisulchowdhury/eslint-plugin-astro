@@ -44,6 +44,14 @@ This rule aims to remove unused  CSS selectors.
 
 </ESLintCodeBlock>
 
+:::note
+
+This rule does not treat a `className` passed to a framework component as evidence that a CSS selector is used. For example, whether `<Card className="foo" />` applies `foo` to rendered HTML depends on how `Card` handles and forwards that prop. The parent `.astro` file does not contain enough information for this rule to determine that reliably.
+
+If your project intentionally relies on forwarded `className` values, disable this rule for the affected code rather than relying on it to validate those selectors.
+
+:::
+
 ## 🔧 Options
 
 Nothing.
