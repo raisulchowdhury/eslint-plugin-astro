@@ -1,16 +1,16 @@
 ---
 title: "astro/no-unsafe-inline-scripts"
-description: "disallow inline `<script>` without `src` to encourage CSP-safe patterns"
+description: "disallow unsafe inline `<script>` elements to encourage CSP-safe patterns"
 since: "v1.4.0"
 ---
 
 # astro/no-unsafe-inline-scripts
 
-> disallow inline `<script>` without `src` to encourage CSP-safe patterns
+> disallow unsafe inline `<script>` elements to encourage CSP-safe patterns
 
 ## 📖 Rule Details
 
-Inline scripts typically require `script-src 'unsafe-inline'` in your Content Security Policy, increasing XSS risk. Prefer external scripts (`src`) or safer patterns.
+Astro processes and bundles `<script>` elements that have no attributes other than an optional `src`, so those scripts do not require `script-src 'unsafe-inline'` in your Content Security Policy. Adding another attribute makes the script inline in Astro; those scripts may require CSP allowances and are checked by this rule.
 
 <ESLintCodeBlock>
 
@@ -22,19 +22,19 @@ Inline scripts typically require `script-src 'unsafe-inline'` in your Content Se
 /* eslint astro/no-unsafe-inline-scripts: "error" */
 ---
 
-  {/* ✗ BAD */}
+  {/* ✓ GOOD: processed and bundled by Astro */}
   <button id="btn">Click</button>
   <script>
-    console.log('inline')
+    console.log('bundled')
   </script>
 
-  {/* ✗ BAD */}
+  {/* ✓ GOOD: processed and bundled by Astro */}
+  <script src="/assets/app.js"></script>
+
+  {/* ✗ BAD: additional attributes make the script inline */}
   <script type="module">
     console.log('inline module')
   </script>
-
-  {/* ✓ GOOD */}
-  <script src="/assets/app.js"></script>
 
   {/* ✓ GOOD */}
   <script type="application/ld+json">
@@ -66,7 +66,6 @@ Inline scripts typically require `script-src 'unsafe-inline'` in your Content Se
 - `allowNonExecutingTypes` (default includes JSON/JSON-LD): allows non-executing types.
 - `allowNonce` (default: `false`): allows inline scripts with a `nonce` attribute (for CSP nonce deployments).
 
-
 ## 🔇 When Not To Use It
 
 If your project allows inline scripts (e.g., CSP with nonces), you may disable this rule or adjust options.
@@ -76,10 +75,6 @@ If your project allows inline scripts (e.g., CSP with nonces), you may disable t
 - [OWASP: Cross Site Scripting (XSS) Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html) <!-- Official OWASP reference -->
 - [Astro Docs: Client-Side Scripts](https://docs.astro.build/en/guides/client-side-scripts/) <!-- Official Astro docs -->
 - [CSP Guide: `unsafe-inline` explanation](https://content-security-policy.com/unsafe-inline/) <!-- CSP reference -->
-
-
-
-
 
 ## 🚀 Version
 
