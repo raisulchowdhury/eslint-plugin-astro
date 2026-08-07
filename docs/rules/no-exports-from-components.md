@@ -43,7 +43,23 @@ export const x = 42
 
 ## 🔧 Options
 
-Nothing.
+### `allowExportNames`
+
+Use `allowExportNames` to permit additional named value exports required by integrations or application conventions.
+The built-in Astro exports listed above remain allowed.
+
+```json
+{
+  "astro/no-exports-from-components": [
+    "error",
+    {
+      "allowExportNames": ["Route"]
+    }
+  ]
+}
+```
+
+With this configuration, `export const Route = ...` is allowed while other custom value exports are still reported.
 
 ## 🚀 Version
 
