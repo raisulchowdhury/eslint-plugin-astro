@@ -25,6 +25,19 @@ tester.run(
       valid: [
         {
           filename:
+            "tests/fixtures/rules/no-unsafe-inline-scripts/valid/processed-script.astro",
+          code: unIndent`
+            ---
+            ---
+
+            <script>
+              console.log('processed and bundled by Astro')
+            </script>
+          `,
+          languageOptions: { parser: astroESLintParser },
+        },
+        {
+          filename:
             "tests/fixtures/rules/no-unsafe-inline-scripts/valid/nonce-allowed.astro",
           code: unIndent`
             ---
@@ -84,26 +97,6 @@ tester.run(
         },
       ],
       invalid: [
-        {
-          filename:
-            "tests/fixtures/rules/no-unsafe-inline-scripts/invalid/basic-inline-input.astro",
-          code: unIndent`
-            ---
-            ---
-
-            <button id="btn">Click</button>
-            <script>
-              document.getElementById('btn')
-                .addEventListener('click', () => console.log('clicked'))
-            </script>
-          `,
-          errors: [
-            {
-              messageId: "unexpected",
-            },
-          ],
-          languageOptions: { parser: astroESLintParser },
-        },
         {
           filename:
             "tests/fixtures/rules/no-unsafe-inline-scripts/invalid/module-inline-input.astro",
