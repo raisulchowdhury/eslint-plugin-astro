@@ -172,12 +172,15 @@ function hasNonce(attrs: ScriptAttributeOrSpread[]): boolean {
 
 /**
  * Determine whether Astro will leave the script inline and unprocessed.
- * Scripts with no attributes (or only `src`) are processed by Astro. Any other
- * attribute implicitly opts the script into `is:inline` behavior.
+ * Scripts with no attributes (or exactly one `src` attribute) are processed by
+ * Astro. Any additional attribute implicitly opts the script into `is:inline`
+ * behavior.
  */
 function isInlineScript(node: AST.JSXElement): boolean {
   const attrs = node.openingElement.attributes
-  const srcAttr = findAttribute(node, "src")
-  if (srcAttr) return false
-  return attrs.length > 0
+  if (attrs.length === 0) return false
+  if (attrs.length !== 1) return true
+
+  const [attr] = attrs
+  return attr.type === "JSXSpreadAttribute" || getAttributeName(attr) !== "src"
 }
