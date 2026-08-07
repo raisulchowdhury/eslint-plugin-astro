@@ -4,6 +4,8 @@ import type { RuleModule } from "../types.ts"
 
 const ALLOWED_EXPORTS = new Set(["getStaticPaths", "partial", "prerender"])
 
+type Options = [{ allowExportNames?: string[] }]
+
 // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- Avoid isolatedDeclarations error
 export default createRule("no-exports-from-components", {
   meta: {
@@ -12,7 +14,19 @@ export default createRule("no-exports-from-components", {
       category: "Possible Errors",
       recommended: true,
     },
-    schema: [],
+    schema: [
+      {
+        type: "object",
+        properties: {
+          allowExportNames: {
+            type: "array",
+            items: { type: "string" },
+            uniqueItems: true,
+          },
+        },
+        additionalProperties: false,
+      },
+    ],
     messages: {
       disallowExport: "Exporting values from components is not allowed.",
     },
@@ -23,6 +37,12 @@ export default createRule("no-exports-from-components", {
     if (!sourceCode.parserServices?.isAstro) {
       return {}
     }
+
+    const options = (context.options[0] ?? {}) as Options[0]
+    const allowedExports = new Set([
+      ...ALLOWED_EXPORTS,
+      ...(options.allowExportNames ?? []),
+    ])
 
     /**
      * Verify for export declarations
@@ -39,12 +59,12 @@ export default createRule("no-exports-from-components", {
       if (
         (node.type === "FunctionDeclaration" &&
           node.id &&
-          ALLOWED_EXPORTS.has(node.id.name)) ||
+          allowedExports.has(node.id.name)) ||
         (node.type === "VariableDeclaration" &&
           node.declarations.every(
             (decl) =>
               decl.id.type === "Identifier" &&
-              ALLOWED_EXPORTS.has(decl.id.name),
+              allowedExports.has(decl.id.name),
           ))
       ) {
         // Allow specific named exports
@@ -68,7 +88,7 @@ export default createRule("no-exports-from-components", {
         for (const spec of node.specifiers) {
           if (spec.exportKind === "type" || spec.exported.type !== "Identifier")
             continue
-          if (ALLOWED_EXPORTS.has(spec.exported.name)) {
+          if (allowedExports.has(spec.exported.name)) {
             // Allow specific named exports
             continue
           }
