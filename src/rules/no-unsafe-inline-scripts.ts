@@ -29,7 +29,7 @@ export default createRule("no-unsafe-inline-scripts", {
   meta: {
     docs: {
       description:
-        "disallow inline `<script>` without `src` to encourage CSP-safe patterns",
+        "disallow unsafe inline `<script>` elements to encourage CSP-safe patterns",
       category: "Security Vulnerability",
       recommended: false,
       // default severity hint for docs renderers
